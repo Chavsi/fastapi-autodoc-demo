@@ -1,0 +1,7 @@
+id,company_id,item_id,device_type,device_id,code,prev_asset_user_id,asset_user_id,action,timestamp,note,label,from_user,to_user,action_badge
+1,1,1,PC,1,PC-003,,1,assign,2025-08-25T12:19:05.784764,,[ASSIGN] PC 1,,Ana,🟢 assign
+2,1,2,PC,1,PC-003,1,,release,2025-08-25T12:19:05.809830,,[RELEASE] PC 2,Ana,,⚪ release
+3,1,3,PC,2,PC-XYZ,,2,assign,2025-08-25T12:23:07.601073,,[ASSIGN] PC 3,,Ana,🟢 assign
+4,1,4,PC,2,PC-XYZ,2,,release,2025-08-25T12:23:07.652817,,[RELEASE] PC 4,Ana,,⚪ release
+5,1,5,PC,1,PC-DEMO,,1,assign,2025-08-25T12:44:05.425732,,[ASSIGN] PC 5,,Ana,🟢 assign
+6,1,6,PC,1,PC-DEMO,1,,release,2025-08-25T12:44:05.485462,,[RELEASE] PC 6,Ana,,⚪ release
