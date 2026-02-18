@@ -53,5 +53,27 @@ class Settings(BaseSettings):
     # ==================== Export ====================
     EXPORT_MAX_RECORDS: int = 10000
 
+    # ==================== Redis ====================
+    REDIS_URL: str = "redis://localhost:6379/0"
+
+    # ==================== Rate Limiting ====================
+    RATE_LIMIT_ENABLED: bool = True
+    # Public tier (sin auth) - por IP
+    RATE_LIMIT_PUBLIC_REQUESTS: int = 20
+    RATE_LIMIT_PUBLIC_WINDOW: int = 60  # seconds
+    # Auth tier (con token) - por user_id
+    RATE_LIMIT_AUTH_REQUESTS: int = 100
+    RATE_LIMIT_AUTH_WINDOW: int = 60  # seconds
+    # Fallback cuando Redis no disponible: "allow" | "memory"
+    RATE_LIMIT_FALLBACK: str = "memory"
+    # Paths excluidos de rate limit (health checks, etc)
+    RATE_LIMIT_EXCLUDE_PATHS_STR: str = "/health,/docs,/redoc,/openapi.json"
+
+    @computed_field
+    @property
+    def RATE_LIMIT_EXCLUDE_PATHS(self) -> List[str]:
+        """Parse excluded paths from comma-separated string."""
+        return [p.strip() for p in self.RATE_LIMIT_EXCLUDE_PATHS_STR.split(",") if p.strip()]
+
 
 settings = Settings()

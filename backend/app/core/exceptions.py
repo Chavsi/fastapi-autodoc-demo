@@ -121,3 +121,16 @@ class InactiveUserException(AppException):
             status_code=status.HTTP_400_BAD_REQUEST,
             detail=ErrorMsg.INACTIVE_USER,
         )
+
+
+# ==================== 429 Too Many Requests ====================
+
+class RateLimitExceededException(AppException):
+    """Rate limit exceeded."""
+    def __init__(self, retry_after: int = 60):
+        super().__init__(
+            status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+            detail=f"Rate limit exceeded. Retry after {retry_after} seconds.",
+            headers={"Retry-After": str(retry_after)},
+        )
+        self.retry_after = retry_after
