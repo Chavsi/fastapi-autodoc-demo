@@ -37,18 +37,3 @@ class SuccessMsg:
     DEVICE_RELEASED = "Dispositivo liberado correctamente"
 
 
-class Limits:
-    """Límites y valores por defecto."""
-
-    # Paginación
-    DEFAULT_PAGE_SIZE = 100
-    MAX_PAGE_SIZE = 1000
-
-    # Exportación
-    EXPORT_MAX_RECORDS = 10000
-
-    # Strings
-    MAX_CODE_LENGTH = 50
-    MAX_NAME_LENGTH = 255
-    MAX_EMAIL_LENGTH = 255
-    MAX_NOTE_LENGTH = 500

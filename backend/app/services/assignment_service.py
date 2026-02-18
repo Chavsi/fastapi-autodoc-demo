@@ -37,6 +37,7 @@ class AssignmentService:
             to_user_id=user.id,
             note=note,
         )
+        self.db.add(device)
         self.db.add(log)
         self.db.commit()
         self.db.refresh(log)
@@ -59,6 +60,7 @@ class AssignmentService:
             to_user_id=None,
             note=note,
         )
+        self.db.add(device)
         self.db.add(log)
         self.db.commit()
         self.db.refresh(log)

@@ -30,6 +30,7 @@ from app.core.exceptions import (
     DeviceNotFoundException,
     UserNotFoundException,
     DeviceNotAssignedException,
+    ForbiddenException,
 )
 from sqlalchemy.orm import Session
 
@@ -204,7 +205,9 @@ def seed_demo_data(
     device_service: DeviceService = Depends(get_device_service),
     assignment_service: AssignmentService = Depends(get_assignment_service),
 ):
-    """Crear datos de demo."""
+    """Crear datos de demo. Solo disponible en DEBUG."""
+    if not settings.DEBUG:
+        raise ForbiddenException()
     # Crear usuario demo si no existe
     user = user_service.get_by_username("demo")
     if not user:
@@ -240,8 +243,10 @@ def seed_demo_data(
 def reset_data(db: Session = Depends(get_db)):
     """
     Limpiar todos los datos.
-    ADVERTENCIA: Solo para desarrollo/demos.
+    Solo disponible en DEBUG.
     """
+    if not settings.DEBUG:
+        raise ForbiddenException()
     from app.models.assignment_log import AssignmentLog
     from app.models.device import Device
     from app.models.user import User
