@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+
+{% block title %}Devices - AssetKit{% endblock %}
+
+{% block content %}
+<div class="flex justify-between items-center mb-6">
+    <h1 class="text-3xl font-bold">Devices</h1>
+    <a href="/devices/new" class="btn btn-primary">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+        </svg>
+        Add Device
+    </a>
+</div>
+
+<!-- Filters -->
+<div class="bg-base-100 p-4 rounded-lg shadow mb-6">
+    <div class="flex flex-wrap gap-4">
+        <select class="select select-bordered select-sm" id="filter-kind">
+            <option value="">All Types</option>
+            <option value="PC">PC</option>
+            <option value="LAPTOP">Laptop</option>
+            <option value="PHONE">Phone</option>
+            <option value="TABLET">Tablet</option>
+        </select>
+        <select class="select select-bordered select-sm" id="filter-status">
+            <option value="">All Status</option>
+            <option value="available">Available</option>
+            <option value="assigned">Assigned</option>
+        </select>
+        <input type="text" placeholder="Search..." class="input input-bordered input-sm" id="search" />
+    </div>
+</div>
+
+<!-- Devices table -->
+<div class="overflow-x-auto bg-base-100 rounded-lg shadow">
+    <table class="table table-zebra" id="devices-table">
+        <thead>
+            <tr>
+                <th>Code</th>
+                <th>Type</th>
+                <th>Brand</th>
+                <th>Model</th>
+                <th>Status</th>
+                <th>Assigned To</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody hx-get="/api/devices" hx-trigger="load" hx-swap="innerHTML">
+            <tr>
+                <td colspan="7" class="text-center py-8">
+                    <span class="loading loading-spinner loading-lg"></span>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+
+<!-- Pagination -->
+<div class="flex justify-center mt-6">
+    <div class="join">
+        <button class="join-item btn btn-sm">«</button>
+        <button class="join-item btn btn-sm">1</button>
+        <button class="join-item btn btn-sm btn-active">2</button>
+        <button class="join-item btn btn-sm">3</button>
+        <button class="join-item btn btn-sm">»</button>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.body.addEventListener('htmx:afterSwap', (e) => {
+    if (e.target.closest('#devices-table')) {
+        try {
+            const data = JSON.parse(e.target.textContent);
+            e.target.innerHTML = data.map(device => `
+                <tr>
+                    <td><code class="text-sm">${device.code}</code></td>
+                    <td>${device.kind}</td>
+                    <td>${device.brand || '-'}</td>
+                    <td>${device.model || '-'}</td>
+                    <td>
+                        ${device.assigned_to_id
+                            ? '<span class="badge badge-warning">Assigned</span>'
+                            : '<span class="badge badge-success">Available</span>'}
+                    </td>
+                    <td>${device.assigned_to_id || '-'}</td>
+                    <td>
+                        <div class="dropdown dropdown-end">
+                            <label tabindex="0" class="btn btn-ghost btn-xs">•••</label>
+                            <ul tabindex="0" class="dropdown-content menu p-2 shadow bg-base-100 rounded-box w-32">
+                                <li><a href="/devices/${device.id}">View</a></li>
+                                <li><a href="/devices/${device.id}/edit">Edit</a></li>
+                                ${device.assigned_to_id
+                                    ? `<li><a hx-post="/api/devices/${device.id}/release" class="text-warning">Release</a></li>`
+                                    : `<li><a href="/devices/${device.id}/assign">Assign</a></li>`}
+                            </ul>
+                        </div>
+                    </td>
+                </tr>
+            `).join('');
+        } catch {}
+    }
+});
+</script>
+{% endblock %}

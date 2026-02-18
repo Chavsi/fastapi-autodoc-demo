@@ -1,4 +1,4 @@
-"""Servicio de dispositivos."""
+"""Device service."""
 from typing import Optional, List
 from sqlalchemy.orm import Session
 
@@ -8,7 +8,7 @@ from app.schemas.device import DeviceCreate, DeviceUpdate
 
 
 class DeviceService:
-    """Servicio para lógica de negocio de dispositivos."""
+    """Service for device business logic."""
 
     def __init__(self, db: Session):
         self.db = db
@@ -19,20 +19,11 @@ class DeviceService:
     def get_by_code(self, code: str) -> Optional[Device]:
         return self.db.query(Device).filter(Device.code == code).first()
 
-    def get_all(
-        self,
-        skip: int = 0,
-        limit: int = None,
-        company_id: int = None,
-    ) -> List[Device]:
-        """Listar dispositivos con paginación y filtro opcional por empresa."""
+    def get_all(self, skip: int = 0, limit: int = None) -> List[Device]:
+        """List devices with pagination."""
         if limit is None:
             limit = settings.DEFAULT_PAGE_SIZE
-
-        query = self.db.query(Device)
-        if company_id is not None:
-            query = query.filter(Device.company_id == company_id)
-        return query.offset(skip).limit(limit).all()
+        return self.db.query(Device).offset(skip).limit(limit).all()
 
     def create(self, data: DeviceCreate) -> Device:
         device = Device(**data.model_dump())
@@ -53,9 +44,6 @@ class DeviceService:
         self.db.delete(device)
         self.db.commit()
 
-    def count(self, company_id: int = None) -> int:
-        """Contar dispositivos."""
-        query = self.db.query(Device)
-        if company_id is not None:
-            query = query.filter(Device.company_id == company_id)
-        return query.count()
+    def count(self) -> int:
+        """Count devices."""
+        return self.db.query(Device).count()

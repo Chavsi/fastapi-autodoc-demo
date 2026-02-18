@@ -1,3 +1,4 @@
+"""Device model."""
 from sqlalchemy import Column, Integer, String, DateTime, ForeignKey, Enum
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql import func
@@ -24,9 +25,8 @@ class Device(Base):
     brand = Column(String(100), nullable=True)
     model = Column(String(100), nullable=True)
     serial_number = Column(String(100), nullable=True)
-    company_id = Column(Integer, index=True, nullable=False)
 
-    # Asignación actual
+    # Assignment
     assigned_to_id = Column(Integer, ForeignKey("users.id"), nullable=True)
     assigned_at = Column(DateTime(timezone=True), nullable=True)
 

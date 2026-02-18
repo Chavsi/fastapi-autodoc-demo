@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+
+{% block title %}Assignment Logs - AssetKit{% endblock %}
+
+{% block content %}
+<div class="flex justify-between items-center mb-6">
+    <h1 class="text-3xl font-bold">Assignment Logs</h1>
+    <div class="flex gap-2">
+        <a href="/api/export/logs.csv" class="btn btn-outline btn-sm">
+            Export CSV
+        </a>
+        <a href="/api/export/logs.json" class="btn btn-outline btn-sm">
+            Export JSON
+        </a>
+    </div>
+</div>
+
+<!-- Logs table -->
+<div class="overflow-x-auto bg-base-100 rounded-lg shadow">
+    <table class="table table-zebra" id="logs-table">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Device</th>
+                <th>Action</th>
+                <th>From</th>
+                <th>To</th>
+                <th>Timestamp</th>
+            </tr>
+        </thead>
+        <tbody hx-get="/api/logs" hx-trigger="load" hx-swap="innerHTML">
+            <tr>
+                <td colspan="6" class="text-center py-8">
+                    <span class="loading loading-spinner loading-lg"></span>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.body.addEventListener('htmx:afterSwap', (e) => {
+    if (e.target.closest('#logs-table')) {
+        try {
+            const data = JSON.parse(e.target.textContent);
+            if (data.length === 0) {
+                e.target.innerHTML = `
+                    <tr>
+                        <td colspan="6" class="text-center py-8 opacity-70">
+                            No assignment logs yet
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+            e.target.innerHTML = data.map(log => `
+                <tr>
+                    <td>${log.id}</td>
+                    <td><code>${log.device_id}</code></td>
+                    <td>
+                        ${log.action === 'ASSIGN'
+                            ? '<span class="badge badge-info">Assign</span>'
+                            : '<span class="badge badge-warning">Release</span>'}
+                    </td>
+                    <td>${log.from_user_id || '-'}</td>
+                    <td>${log.to_user_id || '-'}</td>
+                    <td class="text-sm opacity-70">
+                        ${new Date(log.timestamp).toLocaleString()}
+                    </td>
+                </tr>
+            `).join('');
+        } catch {}
+    }
+});
+</script>
+{% endblock %}

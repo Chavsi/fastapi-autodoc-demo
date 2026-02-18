@@ -1,4 +1,4 @@
-"""Endpoints de usuarios."""
+"""User endpoints."""
 from typing import List
 from fastapi import APIRouter, Depends, status
 
@@ -23,15 +23,13 @@ def list_users(
     service: UserService = Depends(get_user_service),
     current_user: User = Depends(get_current_active_user),
 ):
-    """Listar usuarios."""
-    # Filtrar por empresa si no es superuser
-    company_id = None if current_user.is_superuser else current_user.company_id
-    return service.get_all(skip=skip, limit=limit, company_id=company_id)
+    """List users."""
+    return service.get_all(skip=skip, limit=limit)
 
 
 @router.get("/me", response_model=UserResponse)
 def get_me(current_user: User = Depends(get_current_active_user)):
-    """Obtener usuario actual."""
+    """Get current user."""
     return current_user
 
 
@@ -41,7 +39,7 @@ def get_user(
     service: UserService = Depends(get_user_service),
     current_user: User = Depends(get_current_active_user),
 ):
-    """Obtener usuario por ID."""
+    """Get user by ID."""
     user = service.get_by_id(user_id)
     if not user:
         raise UserNotFoundException()
@@ -55,13 +53,13 @@ def update_user(
     service: UserService = Depends(get_user_service),
     current_user: User = Depends(get_current_active_user),
 ):
-    """Actualizar usuario."""
+    """Update user."""
     user = service.get_by_id(user_id)
     if not user:
         raise UserNotFoundException()
 
-    # Solo el propio usuario o superuser puede editar
-    if user.id != current_user.id and not current_user.is_superuser:
+    # Only the user or admin can edit
+    if user.id != current_user.id and not current_user.is_admin:
         raise ForbiddenException()
 
     return service.update(user, data)
@@ -73,8 +71,8 @@ def delete_user(
     service: UserService = Depends(get_user_service),
     current_user: User = Depends(get_current_active_user),
 ):
-    """Eliminar usuario (solo superuser)."""
-    if not current_user.is_superuser:
+    """Delete user (admin only)."""
+    if not current_user.is_admin:
         raise SuperuserRequiredException()
 
     user = service.get_by_id(user_id)

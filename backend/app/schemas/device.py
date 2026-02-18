@@ -1,3 +1,4 @@
+"""Device schemas."""
 from pydantic import BaseModel
 from typing import Optional
 from datetime import datetime
@@ -11,7 +12,6 @@ class DeviceBase(BaseModel):
     brand: Optional[str] = None
     model: Optional[str] = None
     serial_number: Optional[str] = None
-    company_id: int
 
 
 class DeviceCreate(DeviceBase):

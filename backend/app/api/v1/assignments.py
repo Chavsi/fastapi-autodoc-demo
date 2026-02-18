@@ -1,4 +1,4 @@
-"""Endpoints de asignaciones."""
+"""Assignment endpoints."""
 from typing import List
 from fastapi import APIRouter, Depends
 
@@ -32,7 +32,7 @@ def assign_device(
     assignment_service: AssignmentService = Depends(get_assignment_service),
     current_user: User = Depends(get_current_active_user),
 ):
-    """Asignar dispositivo a usuario."""
+    """Assign device to user."""
     device = device_service.get_by_id(device_id)
     if not device:
         raise DeviceNotFoundException()
@@ -51,7 +51,7 @@ def release_device(
     assignment_service: AssignmentService = Depends(get_assignment_service),
     current_user: User = Depends(get_current_active_user),
 ):
-    """Liberar dispositivo."""
+    """Release device."""
     device = device_service.get_by_id(device_id)
     if not device:
         raise DeviceNotFoundException()
@@ -69,10 +69,8 @@ def list_logs(
     service: AssignmentService = Depends(get_assignment_service),
     current_user: User = Depends(get_current_active_user),
 ):
-    """Listar logs de asignaciones."""
-    # Filtrar por empresa si no es superuser
-    company_id = None if current_user.is_superuser else current_user.company_id
-    return service.get_all(skip=skip, limit=limit, company_id=company_id)
+    """List assignment logs."""
+    return service.get_all(skip=skip, limit=limit)
 
 
 @router.get("/logs/device/{device_id}", response_model=List[AssignmentLogResponse])
@@ -81,5 +79,5 @@ def list_device_logs(
     service: AssignmentService = Depends(get_assignment_service),
     current_user: User = Depends(get_current_active_user),
 ):
-    """Listar logs de un dispositivo específico."""
+    """List logs for a specific device."""
     return service.get_by_device(device_id)

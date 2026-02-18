@@ -1,4 +1,6 @@
+"""Assignment log model."""
 from sqlalchemy import Column, Integer, String, DateTime, ForeignKey, Enum
+from sqlalchemy.orm import relationship
 from sqlalchemy.sql import func
 import enum
 
@@ -15,12 +17,16 @@ class AssignmentLog(Base):
 
     id = Column(Integer, primary_key=True, index=True)
     device_id = Column(Integer, ForeignKey("devices.id"), nullable=False)
-    company_id = Column(Integer, index=True, nullable=False)
     action = Column(Enum(ActionType), nullable=False)
 
-    # Usuario anterior y nuevo
+    # Previous and new user
     from_user_id = Column(Integer, ForeignKey("users.id"), nullable=True)
     to_user_id = Column(Integer, ForeignKey("users.id"), nullable=True)
 
     note = Column(String(500), nullable=True)
     timestamp = Column(DateTime(timezone=True), server_default=func.now())
+
+    # Relationships
+    device = relationship("Device", backref="logs")
+    from_user = relationship("User", foreign_keys=[from_user_id])
+    to_user = relationship("User", foreign_keys=[to_user_id])

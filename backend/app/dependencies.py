@@ -2,8 +2,8 @@
 Dependency Injection.
 Providers para DB, auth y services.
 """
-from typing import Generator
-from fastapi import Depends
+from typing import Generator, Optional
+from fastapi import Depends, Request
 from fastapi.security import OAuth2PasswordBearer
 from sqlalchemy.orm import Session
 from jose import JWTError, jwt
@@ -14,6 +14,7 @@ from app.models.user import User
 from app.core.exceptions import UnauthorizedException, InactiveUserException
 
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl=f"{settings.API_V1_PREFIX}/auth/login")
+oauth2_scheme_optional = OAuth2PasswordBearer(tokenUrl=f"{settings.API_V1_PREFIX}/auth/login", auto_error=False)
 
 
 # ==================== Database ====================
@@ -55,6 +56,25 @@ def get_current_active_user(
     if not current_user.is_active:
         raise InactiveUserException()
     return current_user
+
+
+def get_current_user_optional(
+    db: Session = Depends(get_db),
+    token: Optional[str] = Depends(oauth2_scheme_optional),
+) -> Optional[User]:
+    """Dependency para obtener usuario si hay token (no falla si no hay)."""
+    if not token:
+        return None
+    try:
+        payload = jwt.decode(token, settings.SECRET_KEY, algorithms=[settings.ALGORITHM])
+        user_id = payload.get("sub")
+        if user_id is None:
+            return None
+    except JWTError:
+        return None
+
+    user = db.query(User).filter(User.id == int(user_id)).first()
+    return user if user and user.is_active else None
 
 
 # ==================== Services ====================

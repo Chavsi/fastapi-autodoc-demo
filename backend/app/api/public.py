@@ -225,7 +225,6 @@ def seed_demo_data(
         kind="PC",
         brand="Dell",
         model="Optiplex",
-        company_id=1,
     ))
 
     # Asignar y liberar

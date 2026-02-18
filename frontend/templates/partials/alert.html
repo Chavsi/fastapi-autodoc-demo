@@ -1,0 +1,17 @@
+{#
+    Alert component
+    Usage: {% include "partials/alert.html" with type="success" message="Done!" %}
+#}
+{% set alert_class = {
+    'success': 'alert-success',
+    'error': 'alert-error',
+    'warning': 'alert-warning',
+    'info': 'alert-info'
+}.get(type, 'alert-info') %}
+
+<div class="alert {{ alert_class }} shadow-lg mb-4">
+    <span>{{ message }}</span>
+    {% if dismissible %}
+    <button class="btn btn-ghost btn-sm" onclick="this.parentElement.remove()">×</button>
+    {% endif %}
+</div>

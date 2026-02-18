@@ -1,4 +1,4 @@
-"""Endpoints de dispositivos."""
+"""Device endpoints."""
 from typing import List
 from fastapi import APIRouter, Depends, status
 
@@ -22,10 +22,8 @@ def list_devices(
     service: DeviceService = Depends(get_device_service),
     current_user: User = Depends(get_current_active_user),
 ):
-    """Listar dispositivos."""
-    # Filtrar por empresa si no es superuser
-    company_id = None if current_user.is_superuser else current_user.company_id
-    return service.get_all(skip=skip, limit=limit, company_id=company_id)
+    """List devices."""
+    return service.get_all(skip=skip, limit=limit)
 
 
 @router.post("/", response_model=DeviceResponse, status_code=status.HTTP_201_CREATED)
@@ -34,7 +32,7 @@ def create_device(
     service: DeviceService = Depends(get_device_service),
     current_user: User = Depends(get_current_active_user),
 ):
-    """Crear dispositivo."""
+    """Create device."""
     if service.get_by_code(data.code):
         raise DeviceCodeExistsException()
     return service.create(data)
@@ -46,7 +44,7 @@ def get_device(
     service: DeviceService = Depends(get_device_service),
     current_user: User = Depends(get_current_active_user),
 ):
-    """Obtener dispositivo por ID."""
+    """Get device by ID."""
     device = service.get_by_id(device_id)
     if not device:
         raise DeviceNotFoundException()
@@ -60,7 +58,7 @@ def update_device(
     service: DeviceService = Depends(get_device_service),
     current_user: User = Depends(get_current_active_user),
 ):
-    """Actualizar dispositivo."""
+    """Update device."""
     device = service.get_by_id(device_id)
     if not device:
         raise DeviceNotFoundException()
@@ -73,7 +71,7 @@ def delete_device(
     service: DeviceService = Depends(get_device_service),
     current_user: User = Depends(get_current_active_user),
 ):
-    """Eliminar dispositivo."""
+    """Delete device."""
     device = service.get_by_id(device_id)
     if not device:
         raise DeviceNotFoundException()

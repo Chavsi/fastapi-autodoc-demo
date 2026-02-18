@@ -2,16 +2,16 @@ from pathlib import Path
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
-from fastapi.responses import FileResponse
 
 from app.config import settings
 from app.core.middleware import LoggingMiddleware
 from app.api.router import api_router
 from app.api.public import public_router
+from app.api.pages import router as pages_router
 from app.database import engine, Base
 
-# Path al frontend (relativo a backend/)
-FRONTEND_DIR = Path(__file__).parent.parent.parent / "frontend"
+# Path al frontend static files (relativo a backend/)
+STATIC_DIR = Path(__file__).parent.parent.parent / "frontend" / "static"
 
 
 def create_app() -> FastAPI:
@@ -42,19 +42,17 @@ def create_app() -> FastAPI:
     app.include_router(api_router, prefix=settings.API_V1_PREFIX)
     app.include_router(public_router, prefix="/api")  # Endpoints públicos sin auth
 
+    # Frontend pages (Jinja2)
+    app.include_router(pages_router)
+
     # Health check
     @app.get("/health")
     def health():
         return {"status": "ok", "version": settings.VERSION}
 
-    # Servir frontend
-    @app.get("/")
-    def serve_frontend():
-        return FileResponse(FRONTEND_DIR / "index.html")
-
     # Montar archivos estáticos del frontend
-    if FRONTEND_DIR.exists():
-        app.mount("/", StaticFiles(directory=FRONTEND_DIR, html=True), name="frontend")
+    if STATIC_DIR.exists():
+        app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
 
     # Crear tablas (solo dev, en prod usar Alembic)
     if settings.DEBUG:

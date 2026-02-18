@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+
+{% block title %}Users - AssetKit{% endblock %}
+
+{% block content %}
+<div class="flex justify-between items-center mb-6">
+    <h1 class="text-3xl font-bold">Users</h1>
+    <a href="/users/new" class="btn btn-primary">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+        </svg>
+        Add User
+    </a>
+</div>
+
+<!-- Users table -->
+<div class="overflow-x-auto bg-base-100 rounded-lg shadow">
+    <table class="table table-zebra" id="users-table">
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>Username</th>
+                <th>Email</th>
+                <th>Role</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody hx-get="/api/users" hx-trigger="load" hx-swap="innerHTML">
+            <tr>
+                <td colspan="6" class="text-center py-8">
+                    <span class="loading loading-spinner loading-lg"></span>
+                </td>
+            </tr>
+        </tbody>
+    </table>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.body.addEventListener('htmx:afterSwap', (e) => {
+    if (e.target.closest('#users-table')) {
+        try {
+            const data = JSON.parse(e.target.textContent);
+            e.target.innerHTML = data.map(user => `
+                <tr>
+                    <td>
+                        <div class="flex items-center gap-3">
+                            <div class="avatar placeholder">
+                                <div class="bg-primary text-primary-content rounded-full w-10">
+                                    <span>${user.name[0].toUpperCase()}</span>
+                                </div>
+                            </div>
+                            <div>${user.name}</div>
+                        </div>
+                    </td>
+                    <td>${user.username}</td>
+                    <td>${user.email}</td>
+                    <td>
+                        ${user.is_superuser
+                            ? '<span class="badge badge-primary">Admin</span>'
+                            : '<span class="badge">User</span>'}
+                    </td>
+                    <td>
+                        ${user.is_active
+                            ? '<span class="badge badge-success">Active</span>'
+                            : '<span class="badge badge-error">Inactive</span>'}
+                    </td>
+                    <td>
+                        <a href="/users/${user.id}" class="btn btn-ghost btn-xs">View</a>
+                    </td>
+                </tr>
+            `).join('');
+        } catch {}
+    }
+});
+</script>
+{% endblock %}

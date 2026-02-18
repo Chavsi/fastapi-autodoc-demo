@@ -1,4 +1,4 @@
-"""Servicio de usuarios."""
+"""User service."""
 from typing import Optional, List
 from sqlalchemy.orm import Session
 
@@ -9,7 +9,7 @@ from app.core.security import get_password_hash
 
 
 class UserService:
-    """Servicio para lógica de negocio de usuarios."""
+    """Service for user business logic."""
 
     def __init__(self, db: Session):
         self.db = db
@@ -23,27 +23,19 @@ class UserService:
     def get_by_username(self, username: str) -> Optional[User]:
         return self.db.query(User).filter(User.username == username).first()
 
-    def get_all(
-        self,
-        skip: int = 0,
-        limit: int = None,
-        company_id: int = None,
-    ) -> List[User]:
-        """Listar usuarios con paginación y filtro opcional por empresa."""
+    def get_all(self, skip: int = 0, limit: int = None) -> List[User]:
+        """List users with pagination."""
         if limit is None:
             limit = settings.DEFAULT_PAGE_SIZE
-
-        query = self.db.query(User)
-        if company_id is not None:
-            query = query.filter(User.company_id == company_id)
-        return query.offset(skip).limit(limit).all()
+        return self.db.query(User).offset(skip).limit(limit).all()
 
     def create(self, data: UserCreate) -> User:
         user = User(
             email=data.email,
             username=data.username,
             name=data.name,
-            company_id=data.company_id,
+            role_id=data.role_id,
+            plan_id=data.plan_id,
             hashed_password=get_password_hash(data.password),
         )
         self.db.add(user)
@@ -63,9 +55,6 @@ class UserService:
         self.db.delete(user)
         self.db.commit()
 
-    def count(self, company_id: int = None) -> int:
-        """Contar usuarios."""
-        query = self.db.query(User)
-        if company_id is not None:
-            query = query.filter(User.company_id == company_id)
-        return query.count()
+    def count(self) -> int:
+        """Count users."""
+        return self.db.query(User).count()
